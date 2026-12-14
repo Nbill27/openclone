@@ -6,14 +6,13 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import dev.bill.openclone.databinding.ActivityAboutBinding
 
 /**
  * Layar 8 "Tentang" (DESAIN.md section 4): brand mark, version pill, and the
  * GitHub / license / credits links.
  */
-class AboutActivity : AppCompatActivity() {
+class AboutActivity : AppLanguage.Activity() {
 
     private lateinit var binding: ActivityAboutBinding
 
@@ -39,7 +38,7 @@ class AboutActivity : AppCompatActivity() {
         try {
             packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         } catch (_: Exception) {
-            getString(R.string.version_label)
+            ""
         }
 
     private fun openRepository() {

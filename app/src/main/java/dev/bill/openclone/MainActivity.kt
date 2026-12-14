@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
@@ -23,7 +22,7 @@ import kotlinx.coroutines.withContext
  * package name; the config screen re-resolves the rest, so nothing else has
  * to be handed over here.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppLanguage.Activity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var adapter: AppListAdapter

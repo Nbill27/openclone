@@ -2,10 +2,10 @@ package dev.bill.openclone
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.bill.openclone.databinding.ActivitySettingsBinding
@@ -32,7 +32,7 @@ import kotlinx.coroutines.withContext
  * clone: without a backup, losing the key means every installed clone can
  * only be reinstalled from scratch.
  */
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : AppLanguage.Activity() {
 
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var keystoreManager: KeystoreManager
@@ -43,7 +43,8 @@ class SettingsActivity : AppCompatActivity() {
     /** Password chosen before the SAF export picker returns. */
     private var pendingExportPassword: CharArray? = null
 
-    private val dateFormat = SimpleDateFormat("d MMM yyyy", Locale.US)
+    /** Built per use so a language switch is reflected without a restart. */
+    private fun dateFormat(): SimpleDateFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
 
     private val createDocument =
         registerForActivityResult(ActivityResultContracts.CreateDocument(MIME_PKCS12)) { uri ->
@@ -73,7 +74,10 @@ class SettingsActivity : AppCompatActivity() {
         val clonesDir = File(filesDir, CLONES_DIR)
 
         binding.storageValue.text = clonesDir.absolutePath
+        binding.aboutVersion.text = getString(R.string.settings_about_desc, appVersionName())
         binding.storageRow.setOnClickListener { showStorageInfo(clonesDir) }
+        binding.languageRow.setOnClickListener { showLanguageDialog() }
+        renderLanguageValue()
         binding.aboutRow.setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
         }
@@ -126,6 +130,43 @@ class SettingsActivity : AppCompatActivity() {
         seedingSwitches = false
     }
 
+    // ---------------------------------------------------------------- language
+
+    /**
+     * Single-choice dialog: Follow system / English / Bahasa Indonesia.
+     * AppCompat recreates the activity after the change, so the selection
+     * does not need to be re-rendered here — [renderLanguageValue] runs again
+     * in `onCreate`.
+     */
+    private fun showLanguageDialog() {
+        val options = listOf(AppLanguage.SYSTEM) + AppLanguage.supported
+        val selected = AppLanguage.current(this).let { current ->
+            if (current in options) current else AppLanguage.SYSTEM
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.settings_language)
+            .setSingleChoiceItems(
+                options.map { getString(AppLanguage.labelResFor(it)) }.toTypedArray(),
+                options.indexOf(selected),
+            ) { dialog, which ->
+                val tag = options[which]
+                dialog.dismiss()
+                if (tag == selected) return@setSingleChoiceItems
+                AppLanguage.setLanguage(this, tag)
+                // On API 33+ the platform applies the per-app locale and
+                // recreates us; on older versions AppCompat does it. Calling
+                // recreate() as well would rebuild the screen twice.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) recreate()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun renderLanguageValue() {
+        val tag = AppLanguage.current(this)
+        binding.languageValue.text = getString(AppLanguage.labelResFor(tag))
+    }
+
     private fun showStorageInfo(clonesDir: File) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.settings_storage)
@@ -143,8 +184,8 @@ class SettingsActivity : AppCompatActivity() {
             binding.keystoreStatus.text = when {
                 info != null -> getString(
                     R.string.settings_keystore_value_format,
-                    dateFormat.format(Date(info.validFrom)),
-                    dateFormat.format(Date(info.validUntil)),
+                    dateFormat().format(Date(info.validFrom)),
+                    dateFormat().format(Date(info.validUntil)),
                 )
                 keystoreManager.keystoreExists() ->
                     getString(R.string.settings_keystore_status_unreadable)
@@ -173,7 +214,7 @@ class SettingsActivity : AppCompatActivity() {
                 R.string.keystore_detail_body,
                 getString(R.string.keystore_detail_subject), info.subject,
                 getString(R.string.keystore_detail_algorithm), "${info.algorithm} ${info.keySize} bit",
-                getString(R.string.keystore_detail_valid), dateFormat.format(Date(info.validUntil)),
+                getString(R.string.keystore_detail_valid), dateFormat().format(Date(info.validUntil)),
                 getString(R.string.keystore_detail_fingerprint), info.sha256Fingerprint,
             )
             MaterialAlertDialogBuilder(this@SettingsActivity)
@@ -273,6 +314,17 @@ class SettingsActivity : AppCompatActivity() {
         }
         dialog.show()
     }
+
+    /**
+     * Version shown in the About row and in [AboutActivity], read from the
+     * installed package so it never drifts from `appVersionName`.
+     */
+    internal fun appVersionName(): String =
+        try {
+            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        } catch (_: Exception) {
+            getString(R.string.version_label)
+        }
 
     /** Maps the manager's error tokens to user-facing copy. */
     private fun keystoreError(error: Throwable): String = when (error.message) {
