@@ -399,7 +399,7 @@ class ApkInstaller(
                 .setPositiveButton(R.string.action_close, null)
                 .setNeutralButton(R.string.action_copy_error) { _, _ ->
                     val cm = host.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    cm?.setPrimaryClip(ClipData.newPlainText("OpenClone Error", message))
+                    cm?.setPrimaryClip(ClipData.newPlainText(host.getString(R.string.clip_error_label), message))
                     Toast.makeText(host, R.string.error_copied, Toast.LENGTH_SHORT).show()
                 }
             if (onTryAnyway != null) {
@@ -454,7 +454,7 @@ class ApkInstaller(
                         context.getString(R.string.install_error_blocked)
                     }
                 detail.isNotEmpty() -> detail
-                else -> "kode $status"
+                else -> context.getString(R.string.install_status_code, status)
             }
         }
 

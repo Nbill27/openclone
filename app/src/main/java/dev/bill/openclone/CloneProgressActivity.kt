@@ -13,7 +13,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
@@ -33,7 +32,7 @@ import java.util.Locale
  * jobs sequentially with distinct recolored icons per clone and presents either
  * a single APK summary or a multi-clone batch installation list.
  */
-class CloneProgressActivity : AppCompatActivity() {
+class CloneProgressActivity : AppLanguage.Activity() {
 
     private lateinit var binding: ActivityCloneProgressBinding
     private var resultBinding: ActivityCloneResultBinding? = null
@@ -286,8 +285,10 @@ class CloneProgressActivity : AppCompatActivity() {
         cloneLabel: String,
         line: String,
     ) {
-        val update = PROGRESS_STEPS.firstOrNull { line.startsWith(it.prefix) }
-            ?: ProgressUpdate(line, STEP_PREPARE, 5)
+        // The engine sends already-localized lines; match on the same strings
+        // it looked up so a language switch mid-run cannot desync the steps.
+        val update = PROGRESS_STEPS.firstOrNull { line.startsWith(getString(it.labelRes)) }
+            ?: ProgressUpdate(0, STEP_PREPARE, 5)
         val overallPercent = if (batchTotal <= 1) {
             update.percent
         } else {
@@ -669,9 +670,9 @@ class CloneProgressActivity : AppCompatActivity() {
     private fun formatSize(bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
         return if (mb >= 1.0) {
-            String.format(Locale("id"), "%.1f MB", mb)
+            String.format(Locale.getDefault(), "%.1f MB", mb)
         } else {
-            String.format(Locale("id"), "%.0f KB", bytes / 1024.0)
+            String.format(Locale.getDefault(), "%.0f KB", bytes / 1024.0)
         }
     }
 
@@ -682,7 +683,7 @@ class CloneProgressActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
-    private data class ProgressUpdate(val prefix: String, val step: Int, val percent: Int)
+    private data class ProgressUpdate(val labelRes: Int, val step: Int, val percent: Int)
 
     companion object {
         const val EXTRA_ORIGINAL_PACKAGE = "original_package"
@@ -708,15 +709,16 @@ class CloneProgressActivity : AppCompatActivity() {
         private const val STATE_IDENTITY_NOTES = "state_identity_notes"
         private const val STATE_BATCH_WARNING = "state_batch_warning"
 
+        /** Progress lines the engine reports, mapped to a step and a percentage. */
         private val PROGRESS_STEPS = listOf(
-            ProgressUpdate("Menyalin APK asli", 1, 12),
-            ProgressUpdate("Membaca dan menggabungkan APK", 1, 26),
-            ProgressUpdate("Mengganti package name", 2, 42),
-            ProgressUpdate("Mengganti nama aplikasi", 2, 54),
-            ProgressUpdate("Mengganti ikon", 2, 62),
-            ProgressUpdate("Menyesuaikan referensi DEX", 2, 70),
-            ProgressUpdate("Menulis APK baru", 3, 80),
-            ProgressUpdate("Menandatangani APK", 3, 92),
+            ProgressUpdate(R.string.step_copy, 1, 12),
+            ProgressUpdate(R.string.progress_reading_apks, 1, 26),
+            ProgressUpdate(R.string.progress_rewriting_package, 2, 42),
+            ProgressUpdate(R.string.progress_rewriting_label, 2, 54),
+            ProgressUpdate(R.string.progress_rewriting_icon, 2, 62),
+            ProgressUpdate(R.string.progress_patching_dex, 2, 70),
+            ProgressUpdate(R.string.progress_writing_apk, 3, 80),
+            ProgressUpdate(R.string.progress_signing_apk, 3, 92),
         )
     }
 }

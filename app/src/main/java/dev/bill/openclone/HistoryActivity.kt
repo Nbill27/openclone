@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.widget.doAfterTextChanged
@@ -21,7 +20,7 @@ import java.io.File
  * Layar 5 "Riwayat Clone" (DESAIN.md section 4): every finished clone, with
  * search, Semua/Berhasil/Gagal filters and the shared bottom navigation.
  */
-class HistoryActivity : AppCompatActivity() {
+class HistoryActivity : AppLanguage.Activity() {
 
     private lateinit var binding: ActivityHistoryBinding
     private lateinit var adapter: HistoryAdapter

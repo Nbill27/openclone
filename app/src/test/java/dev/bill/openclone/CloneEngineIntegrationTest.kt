@@ -655,7 +655,10 @@ class CloneEngineIntegrationTest {
             rewrittenRtc.copyTo(splitRtcApk, overwrite = true)
 
             // 3. Merge & clone (note: splitHdpiUninstalledApk is intentionally NOT installed!)
-            val bundle = CloneEngine.loadFromFiles(listOf(baseApk, splitXxhdpiApk, splitRtcApk))
+            val bundle = CloneEngine.loadFromFiles(
+                listOf(baseApk, splitXxhdpiApk, splitRtcApk),
+                "No APK files to process",
+            )
             val unsignedOut = File(tempDir, "clone_unsigned.apk")
             val signedOut = File(tempDir, "clone_signed.apk")
             try {

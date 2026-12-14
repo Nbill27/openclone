@@ -3,7 +3,6 @@ package dev.bill.openclone
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -19,7 +18,7 @@ import kotlinx.coroutines.withContext
  * The grid searches over the same cached [AppRepository] scan Beranda uses, so
  * opening it costs no extra package-manager traffic.
  */
-class AppPickerActivity : AppCompatActivity() {
+class AppPickerActivity : AppLanguage.Activity() {
 
     private lateinit var binding: ActivityAppPickerBinding
     private lateinit var adapter: AppPickerAdapter
